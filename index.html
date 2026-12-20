@@ -1,70 +1,135 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS AI</title>
 <style>
-body {
- background:radial-gradient(circle,#12385a,#020713);
- color:#48dfff;
- font-family:Arial;
- text-align:center;
- padding:25px;
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(circle,#102b42,#020711 70%);
+ color:#00eaff;font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;padding:25px 15px;
 }
-h1 {letter-spacing:7px;text-shadow:0 0 20px cyan}
-.core {
- width:190px;height:190px;border:3px solid cyan;
- border-radius:50%;margin:40px auto;
- display:grid;place-items:center;
- font-size:65px;
- box-shadow:0 0 35px cyan;
- animation:glow 2s infinite alternate;
+h1{font-size:35px;letter-spacing:5px;text-shadow:0 0 18px #00eaff}
+.sub{color:#a6dce5;letter-spacing:3px}
+.status{margin:25px auto;padding:12px;border:1px solid #00eaff;
+ border-radius:30px;max-width:250px;box-shadow:0 0 15px #007f9b}
+.circle{
+ width:180px;height:180px;border:3px solid #00eaff;
+ border-radius:50%;margin:35px auto;display:grid;place-items:center;
+ box-shadow:0 0 25px #00eaff,inset 0 0 25px #00eaff;
+ animation:pulse 2s infinite;
 }
-@keyframes glow {
- to {box-shadow:0 0 65px #00aaff}
+.circle span{font-size:65px}
+@keyframes pulse{50%{box-shadow:0 0 45px #00eaff,inset 0 0 35px #00eaff}}
+button{
+ background:#061c2c;color:#00eaff;border:1px solid #00eaff;
+ border-radius:12px;padding:15px 20px;margin:8px;
+ font-size:16px;cursor:pointer;box-shadow:0 0 10px #007f9b;
 }
-button {
- background:#082c49;color:cyan;
- border:1px solid cyan;border-radius:12px;
- padding:15px;margin:7px;font-size:16px;
-}
-#out {color:white;margin:25px}
+button:active{background:#00eaff;color:#00111b}
+#reply{color:white;margin:25px auto;max-width:500px;min-height:50px}
+input{padding:14px;width:75%;max-width:350px;background:#061c2c;
+ border:1px solid #00eaff;border-radius:10px;color:white;font-size:16px}
+.small{color:#80aab7;font-size:13px;margin-top:35px}
 </style>
 </head>
 <body>
 <h1>J.A.R.V.I.S</h1>
-<p>PERSONAL AI SYSTEM</p>
-<div class="core">◉</div>
-<div id="out">SYSTEM ONLINE</div>
+<div class="sub">PERSONAL AI SYSTEM</div>
+<div class="status">● SYSTEM ONLINE</div>
+
+<div class="circle"><span>◉</span></div>
+
+<h2>HOW CAN I HELP YOU?</h2>
+<div id="reply">Hello Aryan. I am ready.</div>
+
 <button onclick="listen()">🎙 TALK TO JARVIS</button>
 <br>
-<button onclick="open('https://youtube.com')">YouTube</button>
-<button onclick="open('https://spotify.com')">Spotify</button>
-<button onclick="open('https://google.com')">Google</button>
+<input id="command" placeholder="Type your command...">
+<button onclick="processCommand(document.getElementById('command').value)">SEND</button>
+
+<h3>QUICK ACCESS</h3>
+<button onclick="openSite('https://www.youtube.com')">▶ YouTube</button>
+<button onclick="openSite('https://open.spotify.com')">♫ Spotify</button>
+<button onclick="openSite('https://www.google.com')">🔎 Google</button>
+
+<div class="small">JARVIS AI • VOICE ASSISTANT</div>
+
 <script>
-function say(t) {
- document.getElementById('out').innerText=t;
- let s=new SpeechSynthesisUtterance(t);
- s.lang='en-IN';speechSynthesis.speak(s);
+const replyBox=document.getElementById("reply");
+
+function speak(text){
+ replyBox.innerText=text;
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  let msg=new SpeechSynthesisUtterance(text);
+  msg.lang="hi-IN";
+  msg.rate=0.95;
+  speechSynthesis.speak(msg);
+ }
 }
-function open(url) {
- say('Opening application');
- window.open(url,'_blank');
+
+function openSite(url){
+ window.open(url,"_blank");
 }
-function listen() {
- let R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!R){say('Voice recognition unavailable');return;}
- let r=new R();r.lang='en-IN';
- r.onresult=e=>{
- let c=e.results[0][0].transcript.toLowerCase();
- if(c.includes('youtube'))open('https://youtube.com');
- else if(c.includes('spotify'))open('https://spotify.com');
- else if(c.includes('google'))open('https://google.com');
- else if(c.includes('time'))say(new Date().toLocaleTimeString());
- else say('I heard '+c);
+
+function listen(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  speak("Voice recognition is not supported. Please try Chrome.");
+  return;
+ }
+ const rec=new SpeechRecognition();
+ rec.lang="hi-IN";
+ rec.interimResults=false;
+ rec.onstart=()=>replyBox.innerText="Listening...";
+ rec.onresult=(event)=>{
+  let text=event.results[0][0].transcript;
+  document.getElementById("command").value=text;
+  processCommand(text);
  };
- r.start();
+ rec.onerror=()=>speak("I could not hear you. Please try again.");
+ rec.start();
+}
+
+function processCommand(input){
+ let c=input.toLowerCase().trim();
+
+ if(c.includes("youtube")){
+  speak("Opening YouTube.");
+  setTimeout(()=>openSite("https://www.youtube.com"),700);
+ }
+ else if(c.includes("spotify")||c.includes("song")||c.includes("music")){
+  speak("Opening Spotify.");
+  setTimeout(()=>openSite("https://open.spotify.com"),700);
+ }
+ else if(c.includes("google")||c.includes("search")){
+  speak("Opening Google.");
+  setTimeout(()=>openSite("https://www.google.com"),700);
+ }
+ else if(c.includes("hello")||c.includes("hi")||c.includes("namaste")){
+  speak("Hello Aryan. How can I help you?");
+ }
+ else if(c.includes("time")||c.includes("samay")||c.includes("kitne baje")){
+  speak("The time is "+new Date().toLocaleTimeString());
+ }
+ else if(c.includes("date")||c.includes("tarikh")){
+  speak("Today's date is "+new Date().toLocaleDateString());
+ }
+ else if(c.includes("who are you")||c.includes("tum kaun")){
+  speak("I am Jarvis, your personal AI assistant.");
+ }
+ else if(c.includes("thank")){
+  speak("You are welcome, Aryan.");
+ }
+ else{
+  speak("I heard you say: "+input+". I am still learning this command.");
+ }
 }
 </script>
 </body>
 </html>
+
