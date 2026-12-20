@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+ background:radial-gradient(circle,#12385a,#020713);
+ color:#48dfff;
+ font-family:Arial;
+ text-align:center;
+ padding:25px;
+}
+h1 {letter-spacing:7px;text-shadow:0 0 20px cyan}
+.core {
+ width:190px;height:190px;border:3px solid cyan;
+ border-radius:50%;margin:40px auto;
+ display:grid;place-items:center;
+ font-size:65px;
+ box-shadow:0 0 35px cyan;
+ animation:glow 2s infinite alternate;
+}
+@keyframes glow {
+ to {box-shadow:0 0 65px #00aaff}
+}
+button {
+ background:#082c49;color:cyan;
+ border:1px solid cyan;border-radius:12px;
+ padding:15px;margin:7px;font-size:16px;
+}
+#out {color:white;margin:25px}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI SYSTEM</p>
+<div class="core">◉</div>
+<div id="out">SYSTEM ONLINE</div>
+<button onclick="listen()">🎙 TALK TO JARVIS</button>
+<br>
+<button onclick="open('https://youtube.com')">YouTube</button>
+<button onclick="open('https://spotify.com')">Spotify</button>
+<button onclick="open('https://google.com')">Google</button>
+<script>
+function say(t) {
+ document.getElementById('out').innerText=t;
+ let s=new SpeechSynthesisUtterance(t);
+ s.lang='en-IN';speechSynthesis.speak(s);
+}
+function open(url) {
+ say('Opening application');
+ window.open(url,'_blank');
+}
+function listen() {
+ let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){say('Voice recognition unavailable');return;}
+ let r=new R();r.lang='en-IN';
+ r.onresult=e=>{
+ let c=e.results[0][0].transcript.toLowerCase();
+ if(c.includes('youtube'))open('https://youtube.com');
+ else if(c.includes('spotify'))open('https://spotify.com');
+ else if(c.includes('google'))open('https://google.com');
+ else if(c.includes('time'))say(new Date().toLocaleTimeString());
+ else say('I heard '+c);
+ };
+ r.start();
+}
+</script>
+</body>
+</html>
